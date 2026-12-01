@@ -47,7 +47,6 @@ function parseCards(html) {
       title: clean(m[3]),
       poster: imgM ? imgM[1] : undefined,
       kind: "movie",
-      adult: true,
     });
   }
   return out;
@@ -79,9 +78,9 @@ export async function home() {
 
 export async function categories() {
   return [
-    { id: "latest", title: "Últimos videos", ref: "/latest-updates/", adult: true },
-    { id: "top-rated", title: "Mejor valorados", ref: "/top-rated/", adult: true },
-    { id: "popular", title: "Más vistos", ref: "/most-popular/", adult: true },
+    { id: "latest", title: "Últimos videos", ref: "/latest-updates/" },
+    { id: "top-rated", title: "Mejor valorados", ref: "/top-rated/" },
+    { id: "popular", title: "Más vistos", ref: "/most-popular/" },
   ];
 }
 

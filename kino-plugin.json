@@ -1,13 +1,13 @@
 {
   "id": "freepornvideos",
   "name": "FreePornVideos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Videos para adultos desde freepornvideos.xxx",
   "author": "community",
   "homepage": "https://www.freepornvideos.xxx",
-  "category": "adult",
+  "category": "movies",
   "hosts": [
     "www.freepornvideos.xxx",
     "img.freepornvideos.xxx"
