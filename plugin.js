@@ -143,8 +143,13 @@ export async function details(ref) {
   return out;
 }
 
-export async function screen({ route } = {}) {
-  const ref = (route && route.params && route.params.ref) || "";
+export async function screen({ route, args } = {}) {
+  const p = (route && route.params) || {};
+  const ref =
+    p.ref ||
+    (p.args && p.args.ref) ||
+    (args && args.ref) ||
+    ((route && route.args && route.args.ref) || "");
   const html = await fetchText(ref);
   const titleM = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
