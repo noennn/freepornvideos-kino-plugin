@@ -67,6 +67,7 @@ function parseCards(html) {
       title: clean(cur.title) + (models.length ? " ⭐ " + models[0].name : ""),
       poster: imgM ? imgM[1] : undefined,
       kind: "movie",
+      open: { screen: { route: "video", args: { ref: cur.ref } } },
     };
     if (models.length) {
       item.badges = [models[0].name.slice(0, 20)];
@@ -140,6 +141,37 @@ export async function details(ref) {
     out.genres = models.slice(0, 3).map((x) => x.name.slice(0, 30));
   }
   return out;
+}
+
+export async function screen({ route } = {}) {
+  const ref = (route && route.params && route.params.ref) || "";
+  const html = await fetchText(ref);
+  const titleM = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const models = modelsFromChunk(html);
+  const children = [{ type: "Text", text: titleM ? clean(titleM[1]) : "", style: "h1" }];
+  if (posterM) children.push({ type: "Image", url: clean(posterM[1]), width: 320, height: 200, borderRadius: "small" });
+  children.push({
+    type: "Button",
+    label: "▶ Reproducir",
+    variant: "primary",
+    onTap: { go: { play: { ref, kind: "movie" } } },
+  });
+  if (models.length) {
+    children.push({ type: "Text", text: "⭐ Estrellas — toca una estrella para ver todos sus videos:", style: "h3" });
+    for (const model of models) {
+      children.push({
+        type: "Button",
+        label: "⭐ " + model.name,
+        onTap: { go: { browse: { ref: "/es/models/" + model.slug + "/", title: model.name } } },
+      });
+    }
+  }
+  return { type: "Column", padding: 16, gap: 12, children };
+}
+
+export async function screenEvent() {
+  return null;
 }
 
 export async function resolve(ref) {

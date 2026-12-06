@@ -1,7 +1,7 @@
 {
   "id": "freepornvideos",
   "name": "FreePornVideos",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Videos para adultos desde freepornvideos.xxx",
@@ -16,8 +16,12 @@
     "search",
     "home",
     "browse",
-    "resolve"
+    "resolve",
+    "screen"
   ],
+  "screen": {
+    "label": "Video"
+  },
   "streamHosts": "any",
   "color": "#D63384"
 }
