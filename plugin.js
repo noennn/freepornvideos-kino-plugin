@@ -156,11 +156,12 @@ export async function screen({ route, args } = {}) {
   const models = modelsFromChunk(html);
   const children = [{ type: "Text", text: titleM ? clean(titleM[1]) : "", style: "h1" }];
   if (posterM) children.push({ type: "Image", url: clean(posterM[1]), width: 320, height: 200, borderRadius: "small" });
+  const idM = String(ref).match(/videos\/(\d+)\//);
   children.push({
     type: "Button",
     label: "▶ Reproducir",
     variant: "primary",
-    onTap: { go: { play: { ref, kind: "movie" } } },
+    onTap: { go: { title: { ref, kind: "movie", id: idM ? idM[1] : undefined, title: titleM ? clean(titleM[1]) : undefined } } },
   });
   if (models.length) {
     children.push({ type: "Text", text: "⭐ Estrellas — toca una estrella para ver todos sus videos:", style: "h3" });
