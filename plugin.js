@@ -29,25 +29,51 @@ async function fetchText(url) {
   return r.text();
 }
 
+function modelsFromChunk(chunk) {
+  const out = [];
+  const seen = new Set();
+  const add = (slug, name) => {
+    const cleanName = clean(name);
+    if (!slug || !cleanName || seen.has(slug)) return;
+    seen.add(slug);
+    out.push({ slug, name: cleanName });
+  };
+  let m;
+  const reSpan = /\/models\/([^"/]+)\/"[^>]*>(?:(?!<\/a>)[\s\S])*?<span>([^<]+)<\/span>/g;
+  while ((m = reSpan.exec(chunk)) !== null) add(m[1], m[2]);
+  const reText = /class="btn_model" href="https:\/\/www\.freepornvideos\.xxx\/(?:[a-z]{2}\/)?models\/([^"/]+)\/">([^<]+)<\/a>/g;
+  while ((m = reText.exec(chunk)) !== null) add(m[1], m[2]);
+  return out.slice(0, 5);
+}
+
 function parseCards(html) {
   const out = [];
   const seen = new Set();
   const re = /<a href="(https:\/\/www\.freepornvideos\.xxx\/(?:[a-z]{2}\/)?videos\/(\d+)\/[^"]+)"[^>]*title="([^"]+)"/g;
+  const matches = [];
   let m;
-  while ((m = re.exec(html)) !== null) {
-    const ref = m[1];
-    const id = m[2];
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const tail = html.slice(m.index, m.index + 3000);
+  while ((m = re.exec(html)) !== null) matches.push({ ref: m[1], id: m[2], title: m[3], index: m.index });
+  for (let i = 0; i < matches.length; i++) {
+    const cur = matches[i];
+    if (seen.has(cur.id)) continue;
+    seen.add(cur.id);
+    const end = i + 1 < matches.length ? matches[i + 1].index : cur.index + 4000;
+    const tail = html.slice(cur.index, Math.min(end, cur.index + 4000));
     const imgM = tail.match(/data-src="(https:\/\/img\.freepornvideos\.xxx\/[^"]+)"/) || tail.match(/src="(https:\/\/img\.freepornvideos\.xxx\/[^"]+)"/);
-    out.push({
-      id,
-      ref,
-      title: clean(m[3]),
+    const models = modelsFromChunk(tail);
+    const item = {
+      id: cur.id,
+      ref: cur.ref,
+      title: clean(cur.title),
       poster: imgM ? imgM[1] : undefined,
       kind: "movie",
-    });
+    };
+    if (models.length) {
+      item.badges = [models[0].name.slice(0, 20)];
+      item.overview = "⭐ " + models.map((x) => x.name).join(", ");
+      item.genres = models.slice(0, 3).map((x) => x.name.slice(0, 30));
+    }
+    out.push(item);
   }
   return out;
 }
@@ -91,9 +117,29 @@ export async function browse(ref, cursor) {
   const html = await fetchText(p > 1 ? base + p + "/" : base);
   const items = parseCards(html);
   const nextPath = base + (p + 1) + "/";
-  const localizedPath = "/es" + nextPath;
-  const next = html.indexOf('href="' + nextPath + '"') !== -1 || html.indexOf('href="' + BASE + nextPath + '"') !== -1 || html.indexOf('href="' + localizedPath + '"') !== -1 || html.indexOf('href="' + BASE + localizedPath + '"') !== -1 ? String(p + 1) : null;
-  return { items, next };
+  const localizedPath = base.indexOf("/es/") === 0 ? nextPath : "/es" + nextPath;
+  const hasNext =
+    html.indexOf('href="' + nextPath + '"') !== -1 ||
+    html.indexOf('href="' + BASE + nextPath + '"') !== -1 ||
+    html.indexOf('href="' + localizedPath + '"') !== -1 ||
+    html.indexOf('href="' + BASE + localizedPath + '"') !== -1;
+  return { items, next: hasNext ? String(p + 1) : null };
+}
+
+export async function details(ref) {
+  const html = await fetchText(ref);
+  const titleM = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const models = modelsFromChunk(html);
+  const out = {
+    title: titleM ? clean(titleM[1]) : "",
+    poster: posterM ? clean(posterM[1]) : undefined,
+  };
+  if (models.length) {
+    out.overview = "⭐ Estrellas: " + models.map((x) => x.name).join(", ");
+    out.genres = models.slice(0, 3).map((x) => x.name.slice(0, 30));
+  }
+  return out;
 }
 
 export async function resolve(ref) {
