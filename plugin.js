@@ -172,7 +172,7 @@ export async function screen({ route, args } = {}) {
       });
     }
   }
-  return { type: "Column", padding: 16, gap: 12, children };
+  return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
 }
 
 export async function screenEvent() {
