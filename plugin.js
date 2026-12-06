@@ -64,7 +64,7 @@ function parseCards(html) {
     const item = {
       id: cur.id,
       ref: cur.ref,
-      title: clean(cur.title),
+      title: clean(cur.title) + (models.length ? " ⭐ " + models[0].name : ""),
       poster: imgM ? imgM[1] : undefined,
       kind: "movie",
     };
@@ -132,7 +132,7 @@ export async function details(ref) {
   const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
   const models = modelsFromChunk(html);
   const out = {
-    title: titleM ? clean(titleM[1]) : "",
+    title: (titleM ? clean(titleM[1]) : "") + (models.length ? " ⭐ " + models[0].name : ""),
     poster: posterM ? clean(posterM[1]) : undefined,
   };
   if (models.length) {
